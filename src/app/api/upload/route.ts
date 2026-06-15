@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { compressImage } from "@/lib/image/compress";
-import { uploadToR2 } from "@/lib/storage/r2";
 import { nanoid } from "nanoid";
 import { writeFile } from "fs/promises";
 import { join } from "path";
 
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif"];
-const IS_LOCAL_DEV = !process.env.R2_ACCESS_KEY_ID;
 
 export async function POST(req: NextRequest) {
   const formData = await req.formData();
@@ -29,14 +27,19 @@ export async function POST(req: NextRequest) {
   const compressed = await compressImage(buffer);
   const filename = `${nanoid()}.jpg`;
 
-  if (IS_LOCAL_DEV) {
-    const dest = join(process.cwd(), "public", "uploads", filename);
-    await writeFile(dest, compressed);
-    const url = `${process.env.NEXT_PUBLIC_APP_URL}/uploads/${filename}`;
-    return NextResponse.json({ url, key: `uploads/${filename}` });
+  // Vercel Blob in production
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const { put } = await import("@vercel/blob");
+    const blob = await put(`uploads/${filename}`, compressed, {
+      access: "public",
+      contentType: "image/jpeg",
+    });
+    return NextResponse.json({ url: blob.url, key: blob.pathname });
   }
 
-  const key = `uploads/${filename}`;
-  const url = await uploadToR2(key, compressed, "image/jpeg");
-  return NextResponse.json({ url, key });
+  // Local dev fallback
+  const dest = join(process.cwd(), "public", "uploads", filename);
+  await writeFile(dest, compressed);
+  const url = `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/uploads/${filename}`;
+  return NextResponse.json({ url, key: `uploads/${filename}` });
 }
