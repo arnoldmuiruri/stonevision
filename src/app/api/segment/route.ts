@@ -37,9 +37,12 @@ export async function POST(req: NextRequest) {
     console.log("[segment] maskUrl:", String(result.maskUrl).slice(0, 80));
     return NextResponse.json(result);
   } catch (err) {
-    console.error("[segment] error:", err);
+    const msg = err instanceof Error
+      ? `${err.name}: ${err.message}\n${err.stack?.slice(0, 300)}`
+      : String(err);
+    console.error("[segment] error:", msg);
     return NextResponse.json(
-      { error: "Segmentation failed", fallback: true },
+      { error: msg.slice(0, 200), fallback: true },
       { status: 500 }
     );
   }
