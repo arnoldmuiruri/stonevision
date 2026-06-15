@@ -36,8 +36,12 @@ export function CanvasRenderer({
       return;
     }
 
+    const proxiedMask = maskUrl.includes("replicate")
+      ? `/api/proxy?url=${encodeURIComponent(maskUrl)}`
+      : maskUrl;
+
     // Load mask as alpha channel
-    const mask = await loadImage(maskUrl);
+    const mask = await loadImage(proxiedMask);
     const texture = await loadImage(material.textureUrl);
 
     // Draw texture tiled over mask region

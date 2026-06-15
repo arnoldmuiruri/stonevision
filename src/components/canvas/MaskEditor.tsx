@@ -43,7 +43,10 @@ export function MaskEditor({ imageUrl, maskUrl, onMaskChange }: MaskEditorProps)
           mc.getContext("2d")!.drawImage(mi, 0, 0, mc.width, mc.height);
           drawOverlay(ctx, mc);
         };
-        mi.src = maskUrl;
+        // Proxy Replicate URLs to add CORS headers for canvas use
+        mi.src = maskUrl.includes("replicate")
+          ? `/api/proxy?url=${encodeURIComponent(maskUrl)}`
+          : maskUrl;
       }
     };
     img.src = imageUrl;

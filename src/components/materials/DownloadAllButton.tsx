@@ -9,6 +9,18 @@ interface DownloadAllButtonProps {
   patternScale: number;
 }
 
+// Proxy Replicate URLs through our server so canvas can use them cross-origin
+function proxyUrl(url: string): string {
+  if (url.startsWith("data:") || url.startsWith("/")) return url;
+  try {
+    const host = new URL(url).hostname;
+    if (host.endsWith("replicate.delivery") || host.endsWith("replicate.com")) {
+      return `/api/proxy?url=${encodeURIComponent(url)}`;
+    }
+  } catch { /* ignore */ }
+  return url;
+}
+
 export function DownloadAllButton({
   imageUrl,
   maskUrl,
@@ -20,6 +32,7 @@ export function DownloadAllButton({
 
   const handleDownload = async () => {
     if (!maskUrl || materials.length === 0) return;
+    const proxiedMaskUrl = proxyUrl(maskUrl);
     setStatus("generating");
     setProgress(0);
 
@@ -59,10 +72,10 @@ export function DownloadAllButton({
 
       ctx.drawImage(baseImg, 0, 0, THUMB_W, THUMB_H);
 
-      if (textureUrl && maskUrl) {
+      if (textureUrl && proxiedMaskUrl) {
         try {
           const [mask, texture] = await Promise.all([
-            loadImage(maskUrl),
+            loadImage(proxiedMaskUrl),
             loadImage(textureUrl),
           ]);
 
