@@ -1,0 +1,67 @@
+// Hardcoded fallback used when DATABASE_URL is not configured.
+// Shape matches the Material model so existing components work unchanged.
+
+const now = new Date("2024-01-01").toISOString();
+
+export const STATIC_MATERIALS = [
+  {
+    id: "seed-0",
+    tenantId: "default",
+    name: "Calacatta Gold",
+    category: "MARBLE" as const,
+    textureUrl: "https://plus.unsplash.com/premium_photo-1706838707088-e3b4170054e6?w=512&h=512&fit=crop&auto=format",
+    sourceImageUrl: null,
+    status: "ACTIVE" as const,
+    sortOrder: 0,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: "seed-1",
+    tenantId: "default",
+    name: "Black Galaxy",
+    category: "GRANITE" as const,
+    textureUrl: "https://images.unsplash.com/photo-1628977614615-f5f4068361ed?w=512&h=512&fit=crop&auto=format",
+    sourceImageUrl: null,
+    status: "ACTIVE" as const,
+    sortOrder: 1,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: "seed-2",
+    tenantId: "default",
+    name: "Silestone White",
+    category: "QUARTZ" as const,
+    textureUrl: "https://images.unsplash.com/photo-1595871213029-7476de0d71dd?w=512&h=512&fit=crop&auto=format",
+    sourceImageUrl: null,
+    status: "ACTIVE" as const,
+    sortOrder: 2,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: "seed-3",
+    tenantId: "default",
+    name: "Taj Mahal",
+    category: "QUARTZITE" as const,
+    textureUrl: "https://plus.unsplash.com/premium_photo-1673766648341-a8a622258663?w=512&h=512&fit=crop&auto=format",
+    sourceImageUrl: null,
+    status: "ACTIVE" as const,
+    sortOrder: 3,
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: "seed-4",
+    tenantId: "default",
+    name: "Pietra Grey",
+    category: "SOAPSTONE" as const,
+    textureUrl: "https://images.unsplash.com/photo-1762088875280-f7b53f1bc217?w=512&h=512&fit=crop&auto=format",
+    sourceImageUrl: null,
+    status: "ACTIVE" as const,
+    sortOrder: 4,
+    createdAt: now,
+    updatedAt: now,
+  },
+];

@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { compressImage } from "@/lib/image/compress";
-import { nanoid } from "nanoid";
-import { writeFile } from "fs/promises";
-import { join } from "path";
 
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif"];
@@ -25,21 +22,11 @@ export async function POST(req: NextRequest) {
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const compressed = await compressImage(buffer);
-  const filename = `${nanoid()}.jpg`;
 
-  // Vercel Blob in production
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const { put } = await import("@vercel/blob");
-    const blob = await put(`uploads/${filename}`, compressed, {
-      access: "public",
-      contentType: "image/jpeg",
-    });
-    return NextResponse.json({ url: blob.url, key: blob.pathname });
-  }
+  // Return as base64 data URL — works in both dev and prod, no storage needed.
+  // Replicate accepts data URIs directly as image input.
+  const base64 = compressed.toString("base64");
+  const url = `data:image/jpeg;base64,${base64}`;
 
-  // Local dev fallback
-  const dest = join(process.cwd(), "public", "uploads", filename);
-  await writeFile(dest, compressed);
-  const url = `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/uploads/${filename}`;
-  return NextResponse.json({ url, key: `uploads/${filename}` });
+  return NextResponse.json({ url, key: null });
 }
